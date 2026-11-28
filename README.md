@@ -3,9 +3,8 @@ A plugin for supernote manta to play Wretched &amp; Alone style solo journaling 
 
 Current version 0.3.0
 
-Still testing this thing.
+Still testing this wretched thing.
 
-<img src="title.png" alt="Alt Text" width="300">
 <img src="start.png" width="300">
 
 ## Install
