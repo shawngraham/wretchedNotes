@@ -5,6 +5,8 @@ Current version 0.3.0
 
 Still testing this thing.
 
+![](start.png)
+
 ## Install
 
 Assuming your Supernote Manta is updated with the latest firmware such that you have plugin support (the little puzzle-piece icon appears in the main note toolbar):
