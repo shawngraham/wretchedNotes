@@ -1,0 +1,547 @@
+{
+  "schemaVersion": 1,
+  "id": "what-lies-beneath",
+  "title": "What Lies Beneath",
+  "subtitle": "An Archaeological Mystery",
+  "author": "Shawn Graham",
+  "version": "1.0.0",
+  "system": "wretched-and-alone",
+  "playerCount": 1,
+  "premise": "You are Dr. Elisabeth Blackwood, excavating a mysterious cave in 1924. Can you survive the discovery?",
+  "language": "en",
+  "license": "Creative Commons Attribution 3.0 Unported, Shawn Graham ",
+  "openingPrompt": "Welcome, Dr. Blackwood.\n\nThe cave waits. It has waited for thousands of years. It can wait a little longer.\n\nBut you cannot. Your funding is limited. Your critics are watching. Your reputation hangs in the balance.\n\nLight your lamp. Pick up your trowel. Open your journal.\n\nBefore you do anything else, write your first entry. What winding road brought you here? What do your academic rivals say about your theories? What did the old farmer tell you about the cave's history? So much to do, so much to do.\n\nRoll the dice to determine how many cards to draw each turn.\n\nEach card represents a discovery, challenge, or moment in your excavation.\n\nDraw cards and respond to their prompts in your journal. A turn ends when you've finished writing and have followed all instructions on the cards.\n\n...and oh. Be careful?",
+  "panels": {
+    "oracle": true,
+    "cards": true,
+    "tower": true,
+    "tokens": true
+  },
+  "deck": {
+    "includeJokers": false,
+    "reshuffle": true,
+    "trackHistory": true,
+    "showRemaining": true
+  },
+  "labels": {
+    "suits": {
+      "spades": {
+        "name": "The Cave's Secrets",
+        "description": "Discoveries, mysteries and revelations within the cave"
+      },
+      "hearts": {
+        "name": "Academic Relations",
+        "description": "Your peers, rivals, supporters and the establishment"
+      },
+      "diamonds": {
+        "name": "Resources and Methodology",
+        "description": "Tools, techniques and practical challenges"
+      },
+      "clubs": {
+        "name": "Mental Strain",
+        "description": "Psychological pressure, exhaustion and doubt"
+      }
+    },
+    "turnFlavor": "Each card is a discovery, challenge or moment in your excavation.",
+    "newGame": "Begin Another Excavation",
+    "turnDice": "the die"
+  },
+  "oracle": {
+    "binary": {
+      "split": 3,
+      "negative": "Negative Outcome",
+      "positive": "Positive Outcome"
+    },
+    "interpret": [
+      {
+        "max": 5,
+        "label": "Disturbing / Unexplainable"
+      },
+      {
+        "max": 8,
+        "label": "Ambiguous / Debatable"
+      },
+      {
+        "max": 12,
+        "label": "Scientifically Significant"
+      }
+    ]
+  },
+  "tower": {
+    "startingPool": 100,
+    "thresholds": [
+      {
+        "band": "critical",
+        "maxPool": 20,
+        "failOn": 3
+      },
+      {
+        "band": "danger",
+        "maxPool": 50,
+        "failOn": 2
+      },
+      {
+        "band": "safe",
+        "maxPool": 100,
+        "failOn": 1
+      }
+    ],
+    "label": "Academic Credibility",
+    "description": "Your reputation and mental state",
+    "messages": {
+      "safe": [
+        "Your methodology remains sound and systematic.",
+        "The work proceeds with scholarly precision.",
+        "You maintain your academic composure."
+      ],
+      "danger": [
+        "Self-doubt creeps into your thinking.",
+        "The pressure from your peers weighs heavily.",
+        "Your confidence wavers slightly."
+      ],
+      "critical": [
+        "Your reputation hangs by a thread.",
+        "Desperation clouds your judgment.",
+        "The academic world watches, waiting for you to fail."
+      ]
+    },
+    "collapseText": "Academic Credibility Destroyed - Your reputation is ruined."
+  },
+  "salvation": {
+    "start": 10,
+    "direction": "free",
+    "label": "Evidence Fragments",
+    "description": "Archaeological evidence you've collected",
+    "allowNegative": true,
+    "step": 1,
+    "manualAdjust": true
+  },
+  "special": {
+    "aceOfHearts": {
+      "type": "roll_check",
+      "die": "1d6",
+      "successValue": 6,
+      "onSuccess": {
+        "tokens": 1,
+        "message": "Rolled a 6! Your defense is persuasive. Gain 1 Evidence."
+      },
+      "onFailure": {
+        "tokens": -1,
+        "message": "Your defense falls flat. Lose 1 Evidence."
+      }
+    }
+  },
+  "turn": {
+    "mode": "sum",
+    "dice": 1,
+    "min": 1,
+    "max": 6
+  },
+  "endings": {
+    "win": [
+      {
+        "type": "deck_empty",
+        "checks": [
+          "tokens_positive",
+          "stability_above_zero"
+        ],
+        "message": "TRIUMPHANT SUCCESS! Your work survives peer review and publication. You revolutionize archaeology!\n\nWrite the opening for your public lecture at The Society's annual meeting.\n\nDr. Elisabeth Blackwood's name will echo through history."
+      }
+    ],
+    "lose": [
+      {
+        "type": "stability_zero",
+        "message": "Record your final thoughts in your journal...",
+        "variants": [
+          {
+            "title": "Retreat in Shame",
+            "text": "Your academic reputation is ruined. You retreat to a cottage in the far country, spending your days cataloguing moss."
+          },
+          {
+            "title": "Unpaid Assistant",
+            "text": "Sir Reginald Watterly smiles with satisfaction as he deposits your paper in the wastebasket. You become his unpaid assistant."
+          }
+        ]
+      },
+      {
+        "type": "tokens_zero",
+        "message": "All Evidence Destroyed You have managed to destroy all archaeological evidence. The cave has lost its mystery. You develop a reputation for carelessness and take a schoolmistress position in the village."
+      }
+    ]
+  },
+  "cardPrompts": {
+    "spades": {
+      "A": {
+        "title": "The First Chamber",
+        "text": "You push through the narrow entrance and emerge into a vast underground chamber. The walls glitter with moisture and ancient mineral deposits. In the flickering light of your torch, you can make out marks on the walls—deliberate patterns, perhaps?",
+        "tokens": 2,
+        "blocks": 0,
+        "question": "What do you hope to find here?"
+      },
+      "K": {
+        "title": "The Inscription",
+        "text": "On the far wall, you discover a series of carved symbols—a written language! Your heart races. This could revolutionize everything we know about this region's history. But the symbols are unlike anything in the literature...",
+        "tokens": 3,
+        "blocks": 0,
+        "question": "What do the symbols seem to depict?"
+      },
+      "Q": {
+        "title": "The Golden Idol",
+        "text": "Half-buried in sediment, you uncover a golden figurine—exquisitely crafted, depicting a figure with outstretched arms. It's beautiful, valuable, and unlike anything found in this region before. But removing it might destabilize the cave structure.",
+        "tokens": 3,
+        "blocks": 2,
+        "question": "Do you take it? What does it represent?"
+      },
+      "J": {
+        "title": "Ancient Tools",
+        "text": "You find a cache of stone tools—scrapers, blades, and points—still sharp after millennia. They're arranged with care, perhaps a craftsperson's kit. Evidence of sophisticated technology!",
+        "tokens": 2,
+        "blocks": 0,
+        "question": "What does this tell you about the people who lived here?"
+      },
+      "10": {
+        "title": "The Fossil Wall",
+        "text": "An entire wall is embedded with fossils—shells, ancient fish, strange plants. This area was underwater millions of years ago. The geological evidence is pristine.",
+        "tokens": 2,
+        "blocks": 0,
+        "question": "What does this reveal about the site's history?"
+      },
+      "9": {
+        "title": "Wall Paintings",
+        "text": "You discover ochre paintings on the cave wall—animals, hand prints, abstract patterns. Art! Human expression from thousands of years ago. Each image tells a story.",
+        "tokens": 3,
+        "blocks": 0,
+        "question": "What scenes are depicted? What do they mean?"
+      },
+      "8": {
+        "title": "The Burial Site",
+        "text": "You uncover human remains, carefully arranged with grave goods—beads, tools, and a peculiar clay vessel. A burial chamber. Someone was laid to rest here with honor.",
+        "tokens": 2,
+        "blocks": 1,
+        "question": "Who was this person? What do the grave goods suggest?"
+      },
+      "7": {
+        "title": "Strange Acoustics",
+        "text": "You notice the cave has unusual acoustic properties. Certain spots amplify sound in eerie ways. Was this intentional? A ceremonial space, perhaps?",
+        "tokens": 1,
+        "blocks": 0,
+        "question": "Test the acoustics. What do you hear?"
+      },
+      "6": {
+        "title": "Animal Bones",
+        "text": "A scatter of animal bones—deer, rabbit, birds. Some show cut marks from butchering. Evidence of meals, of daily life. The mundane details that make history human.",
+        "tokens": 1,
+        "blocks": 0,
+        "question": "What can you learn from these remains?"
+      },
+      "5": {
+        "title": "The Side Passage",
+        "text": "You discover a narrow side passage you hadn't noticed before. It slopes downward into darkness. Do you follow it, or continue in the main chamber?",
+        "tokens": 1,
+        "blocks": 1,
+        "question": "What do you do? What might lie deeper?"
+      },
+      "4": {
+        "title": "Pottery Shards",
+        "text": "You find fragments of pottery—decorated with geometric patterns. The pieces are too broken to reconstruct fully, but the craftsmanship is evident.",
+        "tokens": 1,
+        "blocks": 0,
+        "question": "What patterns do you see? What might the vessels have contained?"
+      },
+      "3": {
+        "title": "The Echo Chamber",
+        "text": "You find a small alcove that creates perfect echoes. Standing here, you imagine ancient voices, songs, stories told in this very spot.",
+        "tokens": 1,
+        "blocks": 0,
+        "question": "What do you imagine was said here?"
+      },
+      "2": {
+        "title": "Charcoal Marks",
+        "text": "Black marks on the ceiling—charcoal from ancient fires. Evidence of habitation, of warmth and cooking. You can date these marks!",
+        "tokens": 1,
+        "blocks": 0,
+        "question": "What do the fire patterns tell you?"
+      }
+    },
+    "hearts": {
+      "A": {
+        "title": "Letter from the Society",
+        "text": "A telegram arrives from London. The Royal Archaeological Society questions your methods and demands you return immediately for review. Roll a die—on a 6, your defense is persuasive enough to buy time.",
+        "tokens": 0,
+        "blocks": 0,
+        "question": "How do you respond to their challenge?",
+        "special": "roll_for_token_adjustment"
+      },
+      "K": {
+        "title": "Sir Reginald's Mockery",
+        "text": "You receive word that Sir Reginald Watterly has published an article dismissing your work as \"amateur speculation by a woman playing at archaeology.\" The old guard closes ranks against you.",
+        "tokens": -1,
+        "blocks": 1,
+        "question": "How does this affect your resolve?"
+      },
+      "Q": {
+        "title": "Unexpected Ally",
+        "text": "Professor Morrison from Cambridge sends an encouraging letter. She believes in your work and promises to defend your findings at the next conference. A rare supporter in a hostile field.",
+        "tokens": 1,
+        "blocks": 0,
+        "question": "Write your grateful reply."
+      },
+      "J": {
+        "title": "The Journalist",
+        "text": "A journalist from The Times wants to write about your excavation. This could bring attention—and funding—but also scrutiny. Do you grant an interview?",
+        "tokens": 0,
+        "blocks": 1,
+        "question": "What do you tell them?"
+      },
+      "10": {
+        "title": "Funding Crisis",
+        "text": "Your benefactor writes that they're withdrawing support unless you produce results immediately. The financial pressure mounts. You need discoveries, now.",
+        "tokens": -2,
+        "blocks": 1,
+        "question": "How do you cope with this pressure?"
+      },
+      "9": {
+        "title": "Academic Jealousy",
+        "text": "You learn that Dr. Thornton is planning his own expedition to a nearby site, hoping to overshadow your work. The race is on.",
+        "tokens": 0,
+        "blocks": 1,
+        "question": "How does competition affect your work?"
+      },
+      "8": {
+        "title": "Supportive Letter",
+        "text": "Your former mentor writes with encouragement and advice. Their wisdom steadies you. Remember why you became an archaeologist.",
+        "tokens": 1,
+        "blocks": 0,
+        "question": "What wisdom do they share?"
+      },
+      "7": {
+        "title": "Museum Interest",
+        "text": "The British Museum expresses interest in your finds. They want first right to any significant artifacts. This is validation—but also pressure.",
+        "tokens": 1,
+        "blocks": 0,
+        "question": "How do you feel about their interest?"
+      },
+      "6": {
+        "title": "Peer Review Fears",
+        "text": "You worry about how your peers will receive your findings. What if you're wrong? What if they ridicule you? The doubt gnaws at you.",
+        "tokens": 0,
+        "blocks": 1,
+        "question": "Confront these fears in your journal."
+      },
+      "5": {
+        "title": "Conference Invitation",
+        "text": "You're invited to present preliminary findings at a regional conference. An opportunity—or a trap? They'll scrutinize every claim.",
+        "tokens": 0,
+        "blocks": 0,
+        "question": "Do you accept? What will you present?"
+      },
+      "4": {
+        "title": "Student's Letter",
+        "text": "A student writes asking to join your excavation. Fresh enthusiasm and an extra pair of hands—but also responsibility and teaching duties.",
+        "tokens": 0,
+        "blocks": 0,
+        "question": "Do you accept the student?"
+      },
+      "3": {
+        "title": "Praise and Pressure",
+        "text": "A colleague praises your ambition but warns that you're risking everything on this one site. What if it yields nothing spectacular?",
+        "tokens": 0,
+        "blocks": 1,
+        "question": "How do you respond to this warning?"
+      },
+      "2": {
+        "title": "Family Concern",
+        "text": "A letter from home. Your family worries about you, alone in this remote place, pursuing what they see as a quixotic dream. They want you to come home.",
+        "tokens": 0,
+        "blocks": 0,
+        "question": "What do you tell them?"
+      }
+    },
+    "diamonds": {
+      "A": {
+        "title": "Perfect Documentation",
+        "text": "You achieve perfect documentation of a key find—photographs, sketches, measurements, context. This is the gold standard of archaeological work. Your methodology is impeccable.",
+        "tokens": 3,
+        "blocks": 0,
+        "question": "What have you documented so perfectly?"
+      },
+      "K": {
+        "title": "Tool Malfunction",
+        "text": "Your best trowel breaks. A lamp fails. Equipment wears out in the damp cave environment. You'll need to improvise or work more slowly.",
+        "tokens": -1,
+        "blocks": 1,
+        "question": "How do you adapt?"
+      },
+      "Q": {
+        "title": "Revolutionary Technique",
+        "text": "You develop a new excavation technique perfectly suited to the cave's conditions. This method could become standard practice. A methodological breakthrough!",
+        "tokens": 2,
+        "blocks": 0,
+        "question": "Describe your innovation."
+      },
+      "J": {
+        "title": "Supply Shipment",
+        "text": "Fresh supplies arrive from town—new notebooks, lamp oil, preservation materials. You're well-equipped to continue the work.",
+        "tokens": 2,
+        "blocks": 0,
+        "question": "What supplies are most welcome?"
+      },
+      "10": {
+        "title": "Weather Delay",
+        "text": "Heavy rain makes the cave entrance treacherous. You must halt work for days. Frustrating delays, but safety first. Time to catch up on notes.",
+        "tokens": 0,
+        "blocks": 0,
+        "question": "How do you use this forced break?"
+      },
+      "9": {
+        "title": "Careful Excavation",
+        "text": "You work with painstaking care, brushing away sediment grain by grain. Slow, meticulous, professional. This is how it should be done.",
+        "tokens": 2,
+        "blocks": 0,
+        "question": "What emerges from your careful work?"
+      },
+      "8": {
+        "title": "Contamination Risk",
+        "text": "You realize you've been careless—modern materials have mixed with ancient deposits. This could compromise dating. A methodological error that haunts you.",
+        "tokens": -2,
+        "blocks": 1,
+        "question": "How do you address this mistake?"
+      },
+      "7": {
+        "title": "Photography Session",
+        "text": "Perfect lighting today. You photograph everything from multiple angles, creating a comprehensive visual record. These images will be invaluable.",
+        "tokens": 1,
+        "blocks": 0,
+        "question": "What do the photographs reveal?"
+      },
+      "6": {
+        "title": "Note-Taking Marathon",
+        "text": "You spend the day organizing field notes, cross-referencing observations, building a coherent narrative from scattered details. The intellectual work of archaeology.",
+        "tokens": 1,
+        "blocks": 0,
+        "question": "What patterns emerge from your notes?"
+      },
+      "5": {
+        "title": "Equipment Shortage",
+        "text": "You're running low on essential supplies—paper for notes, lamp oil, preservation chemicals. You'll need to ration carefully.",
+        "tokens": -1,
+        "blocks": 0,
+        "question": "What do you prioritize?"
+      },
+      "4": {
+        "title": "Sampling Success",
+        "text": "You collect perfect samples for dating—charcoal, bone, sediment—all properly labeled and preserved. Laboratory analysis will be conclusive.",
+        "tokens": 1,
+        "blocks": 0,
+        "question": "What do you hope the lab results will show?"
+      },
+      "3": {
+        "title": "Mapping Progress",
+        "text": "Your map of the cave grows more detailed. Every passage, every chamber, carefully measured and drawn. A cartographic achievement.",
+        "tokens": 1,
+        "blocks": 0,
+        "question": "What does the map reveal about the cave's structure?"
+      },
+      "2": {
+        "title": "Preservation Challenge",
+        "text": "A delicate artifact begins to deteriorate in the air. You must stabilize it immediately with the materials at hand. A race against decay.",
+        "tokens": 0,
+        "blocks": 1,
+        "question": "How do you save it?"
+      }
+    },
+    "clubs": {
+      "A": {
+        "title": "Existential Crisis",
+        "text": "In the darkness, you question everything. Why are you here? What does any of this matter? The weight of time presses down. Who will remember these ancient people—or you?",
+        "tokens": 0,
+        "blocks": 2,
+        "question": "Confront these dark thoughts."
+      },
+      "K": {
+        "title": "Physical Exhaustion",
+        "text": "Your body aches. Days of crouching, crawling, digging have taken their toll. Every muscle screams. You're not as young as you once were.",
+        "tokens": 0,
+        "blocks": 2,
+        "question": "How do you push through?"
+      },
+      "Q": {
+        "title": "Nightmare",
+        "text": "You dream of the cave collapsing, of being buried alive, of failure and mockery. You wake in a cold sweat. The dreams are becoming more frequent.",
+        "tokens": 0,
+        "blocks": 1,
+        "question": "What haunts your dreams?"
+      },
+      "J": {
+        "title": "Isolation",
+        "text": "The loneliness weighs on you. Days without real conversation. Just you and the silent stones. Sometimes you talk to yourself just to hear a human voice.",
+        "tokens": 0,
+        "blocks": 1,
+        "question": "What do you miss most about civilization?"
+      },
+      "10": {
+        "title": "Claustrophobia",
+        "text": "The walls seem closer today. The ceiling lower. Your breath quickens. The weight of rock above you is suddenly, terribly real. You need air.",
+        "tokens": 0,
+        "blocks": 2,
+        "question": "How do you calm yourself?"
+      },
+      "9": {
+        "title": "Doubt and Despair",
+        "text": "What if this cave yields nothing significant? What if years of work produce nothing but mundane artifacts? What if you've wasted everything?",
+        "tokens": -1,
+        "blocks": 1,
+        "question": "Fight back against despair."
+      },
+      "8": {
+        "title": "The Darkness",
+        "text": "Your lamp flickers. For a moment, absolute darkness. The terror of being lost forever in the earth. The lamp steadies, but the fear remains.",
+        "tokens": 0,
+        "blocks": 1,
+        "question": "Describe that moment of darkness."
+      },
+      "7": {
+        "title": "Fever",
+        "text": "You feel unwell—perhaps the damp, perhaps bad food, perhaps exhaustion. You work through it, but you're not at your best. Mistakes creep in.",
+        "tokens": -1,
+        "blocks": 1,
+        "question": "What mistakes do you make?"
+      },
+      "6": {
+        "title": "Paranoia",
+        "text": "You sense you're being watched. Ridiculous, of course. You're alone. But the feeling persists. Shadows move at the edge of your vision.",
+        "tokens": 0,
+        "blocks": 1,
+        "question": "What's real and what's imagination?"
+      },
+      "5": {
+        "title": "Memory Lapse",
+        "text": "You can't remember if you documented a crucial find. Did you photograph it? Measure it? Take notes? The fatigue is affecting your mind.",
+        "tokens": 0,
+        "blocks": 1,
+        "question": "Retrace your steps."
+      },
+      "4": {
+        "title": "Accident",
+        "text": "You slip and fall, dropping your equipment. A scrape, a bruise, a close call. The cave is dangerous. You could get seriously hurt here.",
+        "tokens": 0,
+        "blocks": 1,
+        "question": "How does this affect your caution?"
+      },
+      "3": {
+        "title": "Homesickness",
+        "text": "You long for familiar places—a comfortable chair, a proper meal, friends who understand. The primitive conditions wear on you.",
+        "tokens": 0,
+        "blocks": 1,
+        "question": "What comforts do you miss?"
+      },
+      "2": {
+        "title": "Lost Time",
+        "text": "Hours pass and you realize you've been staring at the wall, mind blank. Fatigue or something worse? You're losing track of time.",
+        "tokens": 0,
+        "blocks": 1,
+        "question": "What breaks your trance?"
+      }
+    }
+  }
+}
