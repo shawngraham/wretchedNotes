@@ -5,7 +5,8 @@ Current version 0.3.0
 
 Still testing this thing.
 
-![](start.png)
+<img src="title.png" alt="Alt Text" width="300">
+<img src="start.png" width="300">
 
 ## Install
 
