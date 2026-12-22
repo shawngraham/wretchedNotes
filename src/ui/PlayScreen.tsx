@@ -1,4 +1,4 @@
-// The hub: status and the next step.
+// Status and session log screen.
 import React, {useState} from 'react';
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {bandFor} from '../engine/tower.ts';
@@ -11,13 +11,13 @@ import {C, F} from './theme.ts';
 
 interface Props {
   ctl: GameController;
-  onLibrary: () => void;
+  onMenu: () => void;
   onHelp: () => void;
   onClose: () => void;
   onNewGame: () => void;
 }
 
-export function PlayScreen({ctl, onLibrary, onHelp, onClose, onNewGame}: Props): React.JSX.Element {
+export function PlayScreen({ctl, onMenu, onHelp, onClose, onNewGame}: Props): React.JSX.Element {
   const {game, s, ph, card} = ctl;
   const [quick, setQuick] = useState<{kind: QuickKind; seq: number} | null>(null);
   const [seq, setSeq] = useState(0);
@@ -75,7 +75,7 @@ export function PlayScreen({ctl, onLibrary, onHelp, onClose, onNewGame}: Props):
         {ph === 'card' && card && (
           <P dim>Card in play: {cardName(card)}{card.title ? `: ${card.title}` : ''}</P>
         )}
-        <P dim>Write in your note as usual. Open the toolbar and tap Draw cards, Pull block or Oracle when the game calls for it. Each opens a small window, then closes so you can keep writing.</P>
+        <P dim>Write in your note as usual. Open the toolbar and tap WretchedNotes whenever you need to draw cards, return to a prompt, pull a block, or consult the oracle.</P>
         <Btn primary label={next.label} onPress={() => open(next.kind)} />
 
         {lastLog.length > 0 && (
@@ -104,7 +104,7 @@ export function PlayScreen({ctl, onLibrary, onHelp, onClose, onNewGame}: Props):
 
       <View style={styles.footer}>
         <View style={styles.row}>
-          <Btn style={styles.half} label="Library" onPress={onLibrary} />
+          <Btn style={styles.half} label="Menu" onPress={onMenu} />
           <Btn style={styles.half} label="Help" onPress={onHelp} />
         </View>
       </View>
@@ -117,7 +117,7 @@ export function PlayScreen({ctl, onLibrary, onHelp, onClose, onNewGame}: Props):
           closeLabel="Back"
           onClose={() => setQuick(null)}
           onNewGame={onNewGame}
-          onOpenHub={onLibrary}
+          onOpenHub={onMenu}
         />
       )}
     </View>

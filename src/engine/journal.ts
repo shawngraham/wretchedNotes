@@ -1,4 +1,4 @@
-// Plain-text helpers for what the plugin writes into the player's note or shows on screen.
+// Plain-text helpers for session status, card names, and session log display.
 // Words are used instead of suit glyphs: the device font may not carry them.
 import type {CardPrompt, GameDefinition, SessionState} from './types.ts';
 
@@ -30,7 +30,7 @@ export function turnText(game: GameDefinition, s: SessionState): string {
   return `Turn ${t.number}  (rolled ${t.dice.join(' + ')}${t.dice.length > 1 ? ` = ${t.sum}` : ''}; ${total} card${total === 1 ? '' : 's'})`;
 }
 
-/** Text of the card currently in play, for placing in the note. */
+/** Text summary of the card currently in play. */
 export function cardJournalText(game: GameDefinition, s: SessionState): string {
   if (!s.card || !s.turn) return '';
   const card = game.cards[s.card.id];

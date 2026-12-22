@@ -11,25 +11,25 @@ export function HelpScreen({onBack}: {onBack: () => void}): React.JSX.Element {
         <Btn label="Back" onPress={onBack} style={styles.hbtn} />
       </View>
       <ScrollView contentContainerStyle={styles.body}>
-        <H>Playing from the toolbar</H>
-        <P>Choose a game, then write in your note as you normally would. When the game calls for something, open the note's toolbar and tap one of the WretchedNotes buttons. Each opens one small window; read it, do what it says, and tap Close to go straight back to writing.</P>
-        <P>Roll: rolls the turn die. The number is how many cards you draw this turn.</P>
-        <P>Draw card: shows the next card. Do its steps in order (roll the check, apply tokens, pull each block), then tap Done. The window then offers the next card or the next turn.</P>
-        <P>Pull block: makes the pull the open card asks for, or an extra pull when a rule says so.</P>
-        <P>Oracle: answers Yes / No or Interpret.</P>
-        <P>When you have finished writing, press the Draw card again to see it, finish with it, or select a new card to interpret. The main WretchedNotes button opens the full screen with the game status, the library and this help.</P>
-        <P>The game ends when the tower is gone, your tokens reach zero or below, or the deck runs out with the win conditions met. The ending opens in its own window.</P>
+        <H>Playing from WretchedNotes</H>
+        <P>Start a new notebook, open Plugins from the toolbar, and tap WretchedNotes. Choose "Play a new game" to read the opening story and begin writing your first journal entry, or "Continue existing game" to jump back into your saved turn.</P>
+        <P>Write in your note as you normally would. Whenever you need cards, a block pull, or the oracle, tap WretchedNotes on the toolbar:</P>
+        <P>Draw cards: rolls the turn die and pulls all cards for the turn. Choose which order to resolve them.</P>
+        <P>Card prompts: complete the card's steps in order (roll checks, apply tokens, pull blocks), then tap "Finished with card" to return to the turn's remaining cards or draw the next turn. Tap "Write in your journal" anytime to close the window and write in your note.</P>
+        <P>Pull block / Oracle: make an extra pull when a rule asks for one, or ask the oracle Yes / No or Interpret.</P>
+        <P>Stop game: pauses your active session and returns to the main menu (your progress stays saved on the device).</P>
+        <P>The game ends when the tower collapses, your tokens reach zero or below, or the deck runs out with the win conditions met.</P>
         <H>The tower</H>
         <P>A pull rolls every die still in the tower and removes the ones showing the failing numbers. The fewer dice remain, the more faces fail. When the last die goes, the tower falls.</P>
         <H>Your own games</H>
-        <P>Games are JSON files made on a computer. Copy one into MyStyle/Plugins/WretchedNotes/games on the device, or use "Add a game file" in the library. At github.com/shwangraham/wretched-generator there are instructions for how to write your game files and then there is a converter script to create the necessary JSON file that this plugin can play.</P>
+        <P>Games are JSON files made on a computer. Copy one into MyStyle/Plugins/WretchedNotes/games on the device, or tap "Games" in the menu and use "Add a game file (.json)". See GAME_FORMAT.md for the file specification.</P>
         <H>Permissions</H>
-        <P>WretchedNotes needs file read and write access to keep your games and saved progress, and to type prompts into your note. If you choose "allow this time only", it asks again next time.</P>
+        <P>WretchedNotes needs file read and write access to keep your games and saved progress. If you choose "allow this time only", it asks again next time.</P>
         <H>If progress will not save</H>
         <P>A boxed message appears. You can keep playing, but closing the plugin may lose the game. Allow file access in Settings, then Apps, then Plugins.</P>
         <H>Credits</H>
         <P>This work is based on The Wretched (found at http://loottheroom.itch.io/wretched), product of Chris Bissette and Loot The Room, and licensed for our use under the Creative Commons Attribution 3.0 Unported license (http://creativecommons.org/licenses/by/3.0/).</P>
-      </ScrollView>
+        </ScrollView>
     </View>
   );
 }

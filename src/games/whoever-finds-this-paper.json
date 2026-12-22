@@ -1,0 +1,552 @@
+{
+  "schemaVersion": 1,
+  "id": "whoever-finds-this-paper",
+  "title": "Whoever Finds This Paper",
+  "subtitle": "A Solo Journaling Game",
+  "author": "Shawn Graham",
+  "version": "1.0.0",
+  "system": "wretched-and-alone",
+  "playerCount": 1,
+  "premise": "You are Captain James Fitzjames from the doomed Franklin Expedition, navigating the hostile Arctic as isolation, dwindling resources, and moral dilemmas weigh upon you. Guide your crew to salvation or to their doom; and either way, write it all down so someone knows what men you were.",
+  "language": "en",
+  "license": "CC BY 4.0 (Shawn Graham, 2024); based on The Wretched by Chris Bissette (CC BY 3.0)",
+  "openingPrompt": "With hands blue from the cold, and ink made liquid only by burning some precious whale oil, Captain James Fitzjames did his best. He scrawled in the margins.\n\n'H.M. Ships Terror and Erebus were deserted on the 22nd April, 5 leagues NNW of this, having been beset since 12 Septr. 1846. Sir John Franklin died on the 11th June 1847 and the total loss by deaths in the Expedition has been to this date 9 Officers and 15 Men'.\n\n'God damnnit Franklin' Fitzjames looked at the remaining crew. The First Mate caught his eye. It was time to go. Fitzjames jammed the paper under the pile of rocks, stood, and together the crew began to walk. 105 men, dragging sledges, over the April ice. In the distance, someone watched them go.\n\nBegin by chronicling that day on the ice, when you folded the paper and hid it in the cairn. Franklin is already dead. Keep your log safe. It will vindicate your name.\n\n[Plugin guide: On cards that ask for a roll, conditional block pull, or food change, tap 'Oracle and more' at the bottom of the card. Use Yes / No for 1d6 checks (1-3 Negative, 4-6 Positive) and Interpret for 2d6 Inuit encounters (1-5 Threat: pull 2 extra blocks; 6-9 Neutral; 10-12 Clarity: use Counter +1 twice and tally toward 4). Note Queens drawn in your log; open 'Status & session log' in the menu anytime to check your Food Reserves and Sanity.]",
+  "panels": {
+    "oracle": true,
+    "cards": true,
+    "tower": true,
+    "tokens": true
+  },
+  "deck": {
+    "includeJokers": false,
+    "reshuffle": true,
+    "trackHistory": true,
+    "showRemaining": true
+  },
+  "labels": {
+    "suits": {
+      "spades": {
+        "name": "The Unforgiving North",
+        "description": "There will be storms, frostbite, and ice entrapment. There could be bears."
+      },
+      "hearts": {
+        "name": "Crew Morale",
+        "description": "We are the only men for hundreds and hundreds of miles. Aren't we?"
+      },
+      "diamonds": {
+        "name": "Provisions and Supplies",
+        "description": "There's only so much we can carry, that we can drag, over the ice."
+      },
+      "clubs": {
+        "name": "Mental Strain and Exhaustion",
+        "description": "A British Officer always knows what to do, a British Officer never falters."
+      }
+    },
+    "turnFlavor": "Put one foot in front of the other, and draw cards for another day on the ice.",
+    "newGame": "Begin Another Expedition",
+    "turnDice": "the day's die"
+  },
+  "oracle": {
+    "binary": {
+      "split": 3,
+      "negative": "Negative",
+      "positive": "Positive"
+    },
+    "interpret": [
+      {
+        "max": 5,
+        "label": "Threat (pull 2)"
+      },
+      {
+        "max": 9,
+        "label": "Neutral"
+      },
+      {
+        "max": 12,
+        "label": "Clarity (+2 Food)"
+      }
+    ]
+  },
+  "tower": {
+    "startingPool": 100,
+    "thresholds": [
+      {
+        "band": "critical",
+        "maxPool": 20,
+        "failOn": 3
+      },
+      {
+        "band": "danger",
+        "maxPool": 50,
+        "failOn": 2
+      },
+      {
+        "band": "safe",
+        "maxPool": 100,
+        "failOn": 1
+      }
+    ],
+    "label": "Sanity & Crew Cohesion",
+    "description": "Your psychological stability and the crew's cohesion",
+    "messages": {
+      "safe": [
+        "Order holds among the officers and men.",
+        "You keep your bearings against the glare of the ice.",
+        "The column presses on in silence."
+      ],
+      "danger": [
+        "Whispers spread behind the sledges.",
+        "Paranoia sharpens every shadow on the horizon.",
+        "The cold wears away at discipline and reason."
+      ],
+      "critical": [
+        "Madness walks beside you on the ice.",
+        "The crew's cohesion hangs by a thread.",
+        "Every face in the snow looks like an enemy."
+      ]
+    },
+    "collapseText": "Descended into Madness - You perish on the ice."
+  },
+  "salvation": {
+    "start": 30,
+    "direction": "free",
+    "label": "Food Reserves",
+    "description": "Your remaining food rations",
+    "allowNegative": false,
+    "step": 1,
+    "manualAdjust": true
+  },
+  "special": {
+    "aceOfHearts": {
+      "type": "roll_check",
+      "die": "1d6",
+      "successValue": 6,
+      "onSuccess": {
+        "tokens": -1,
+        "message": "Rolled a 6! Moved 1 Food Reserve to the Final Push (mark 1/10 in your log)."
+      },
+      "onFailure": {
+        "tokens": 0,
+        "message": "Not a 6 today. Roll 1d6 via Oracle (Yes / No) at the end of future days."
+      }
+    }
+  },
+  "turn": {
+    "dice": 1,
+    "min": 1,
+    "max": 6
+  },
+  "endings": {
+    "win": [
+      {
+        "type": "deck_empty",
+        "checks": [
+          "tokens_positive",
+          "stability_above_zero"
+        ],
+        "message": "THE FINAL PUSH: Is that a ship in the distance? Pull one block per turn for three final turns (from the menu's 'Pull block' tool). If Sanity & Crew Cohesion holds, a whaling ship carries you to Newfoundland, and eventually to London.\n\nIf you drew all four Queens and earned four Clarity (10+) Inuit encounters, you reach the Hudson's Bay Company outpost instead, though London holds you in contempt for adapting to 'native' ways and holds your log for court martial.\n\nBurn the pages of your diary/log that you cannot afford for anyone to see. You know which ones."
+      }
+    ],
+    "lose": [
+      {
+        "type": "stability_zero",
+        "message": "If the tower falls, you have descended into madness and perish on the ice, in the tundra, even though help may have been there to hand.\n\nBurn the pages of your diary/log that you cannot afford for anyone to see. You know which ones.",
+        "variants": [
+          {
+            "title": "Lost on the Ice",
+            "text": "Reason gives way to the endless white. Your remaining crew scatter across the tundra."
+          },
+          {
+            "title": "Silence in the Snow",
+            "text": "The sledge traces vanish in the drifting snow. Only your final pages remain."
+          }
+        ]
+      },
+      {
+        "type": "tokens_zero",
+        "message": "Your food reserves are exhausted. How many men do you have left...?\n\nBurn the pages of your diary/log that you cannot afford for anyone to see. You know which ones.",
+        "variants": [
+          {
+            "title": "Starvation",
+            "text": "The last tins are empty. Nothing remains to drag across the ice."
+          }
+        ]
+      }
+    ]
+  },
+  "cardPrompts": {
+    "spades": {
+      "A": {
+        "title": "Storm on the Ice",
+        "text": "A severe storm annihilates your camp. Remove two blocks and lose three Food Reserves.",
+        "question": "What is lost to the gale, and how do the men endure the night?",
+        "tokens": -3,
+        "blocks": 2
+      },
+      "K": {
+        "title": "Stone Cairns",
+        "text": "Navigation instruments fail due to cold. Write of the hope as direction is temporarily restored by following mysterious stone cairns that look like little... people? Open 'Oracle and more' and tap 'Oracle: Yes / No' for deeper introspective insight.",
+        "question": "Who built these figures, and what does following them mean to you?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "Q": {
+        "title": "Guiding Chants",
+        "text": "A severe cold snap hits. Attempts to maintain morale are interrupted by strange, guiding chants. Open 'Oracle and more' and tap 'Oracle: Yes / No' to glean lessons (Positive) or fear (Negative) from this influence. Lose three Food Reserves.",
+        "question": "Are the voices warning you, or calling you onward? (Note this Queen in your log.)",
+        "tokens": -3,
+        "blocks": 0
+      },
+      "J": {
+        "title": "A Crew Member Dies",
+        "text": "A crew member dies. Open 'Oracle and more' and tap 'Oracle: Yes / No' to decide what happens to the body. Check 'Status & session log' in the menu: if you have fewer than five Food Reserves, you may need to make a hard choice.",
+        "question": "Who fell, and what do you order done with his remains?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "10": {
+        "title": "Frozen Carcass",
+        "text": "You find a frozen, partially eaten carcass. On the carcass are unfamiliar tool marks—or maybe animal tooth marks? Open 'Oracle and more' and tap 'Oracle: Yes / No' to determine appreciation (Positive) or suspicion (Negative) for your reflection. Gain one Food Reserve.",
+        "question": "Do you take the meat, and what do the marks tell you?",
+        "tokens": 1,
+        "blocks": 0
+      },
+      "9": {
+        "title": "Treacherous Thaw",
+        "text": "An unexpected thaw turns the ice treacherous. Open 'Oracle and more' and tap 'Oracle: Yes / No' (or 'Oracle: Interpret' for 2d6); use the rolled number to decide how many men go through the ice.",
+        "question": "Who vanishes beneath the black water, and what gear is lost?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "8": {
+        "title": "Dangerous Wildlife",
+        "text": "Dangerous wildlife threatens the camp. In their pursuit, you learn new hunting methods. Write about this revelation and tap 'Oracle: Yes / No' under 'Oracle and more' to comprehend their origins.",
+        "question": "What hunted you, and what lesson did the encounter leave behind?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "7": {
+        "title": "Lost in the Blizzard",
+        "text": "A blizzard separates you from your crew. In the distance, you spot a figure. Open 'Oracle and more' and tap 'Oracle: Interpret' (if Inuit) or 'Oracle: Yes / No' to learn if it is a threat or a guide. If a threat, use 'Pull one extra block' (pull 2 if Threat on Interpret).",
+        "question": "Do you follow the figure through the whiteout?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "6": {
+        "title": "Distant Voices",
+        "text": "Exhausting search for open land. Amidst the search, distant voices echo. Open 'Oracle and more' and tap 'Oracle: Yes / No' to interpret them as disconcerting (Negative) or insightful (Positive).",
+        "question": "What do the voices sound like across the ice?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "5": {
+        "title": "Footprints in the Snow",
+        "text": "Supplies are buried under snow and ruined by frost. The crew discovers footprints leading away. Decide whether to follow and tap 'Oracle: Yes / No' under 'Oracle and more' for the outcome. Lose one Food Reserve.",
+        "question": "Whose tracks are these, and do you lead the men after them?",
+        "tokens": -1,
+        "blocks": 0
+      },
+      "4": {
+        "title": "Figures on the Floes",
+        "text": "Ice floes create a physical barrier. Forced to reroute, you glimpse distant figures on the ice. Open 'Oracle and more' and tap 'Oracle: Interpret' for this Inuit encounter (if Threat, pull 2 extra blocks; if Clarity, tap Counter +1 twice and tally in your log). Lose one Food Reserve.",
+        "question": "How do your men react to seeing others out here?",
+        "tokens": -1,
+        "blocks": 0
+      },
+      "3": {
+        "title": "Endless Ice",
+        "text": "The landscape is endlessly of ice. It never ends... it's all around you... you're trapped as surely as if in prison. Remove one block and lose one Food Reserve.",
+        "question": "How do you keep despair from taking hold of the column?",
+        "tokens": -1,
+        "blocks": 1
+      },
+      "2": {
+        "title": "Frostbite",
+        "text": "A crewmember succumbs to frostbite. Remove one block.",
+        "question": "Who suffered the frost, and how does the crew tend to him?",
+        "tokens": 0,
+        "blocks": 1
+      }
+    },
+    "hearts": {
+      "A": {
+        "title": "A Ship on the Horizon",
+        "text": "A ship! A ship! A ship is seen on the horizon. Roll the check below for today. At the end of each future day, use 'Oracle: Yes / No' (1d6): whenever you roll a 6, deduct 1 Food Reserve with 'Counter -1' and tally it in your log toward the 10 rations needed for the Final Push.",
+        "question": "How does the distant sight of sails change the men?",
+        "tokens": 0,
+        "blocks": 0,
+        "special": "roll_for_token_adjustment"
+      },
+      "K": {
+        "title": "Divided Leadership",
+        "text": "Thorough division among the crew over leadership. As decisions waver, if Inuit have been encountered, someone suggests making contact; others disagree. Open 'Oracle and more' and tap 'Oracle: Yes / No' to decide unity (Positive) or further division (Negative).",
+        "question": "Who challenges your command, and what do you decide?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "Q": {
+        "title": "The Officer's Confession",
+        "text": "Emotional breakdown of a close officer. He confesses to having eaten... human flesh. Pshaw, you don't believe it. No one believes it. Yes? Open 'Oracle and more' and tap 'Oracle: Yes / No' to guide whether it leaves a mark (Negative) or is dismissed (Positive).",
+        "question": "Who confessed, and what do you write in the official log? (Note this Queen in your log.)",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "J": {
+        "title": "Conflict Over Food",
+        "text": "A personal conflict escalates. The fight is over food. Open 'Oracle and more' and tap 'Oracle: Yes / No' for its impact on reconciliation efforts. Lose two Food Reserves.",
+        "question": "How do you restore order among starving men?",
+        "tokens": -2,
+        "blocks": 0
+      },
+      "10": {
+        "title": "Hymns on the Ice",
+        "text": "You force the men to sing hymns to keep their spirits up. Open 'Oracle and more' and tap 'Oracle: Yes / No' to assess the impact.",
+        "question": "Which hymn rises into the freezing air, and do the men join in?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "9": {
+        "title": "The Hoarder",
+        "text": "A man is discovered hoarding food. Take the food away. Open 'Oracle and more' and tap 'Oracle: Yes / No' to determine if it calms tensions (Positive) or stirs conflict (Negative).",
+        "question": "What punishment do you mete out, and how do the others watch?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "8": {
+        "title": "Unexpected Laughter",
+        "text": "Unexpected laughter breaks the silence. Open 'Oracle and more' and tap 'Oracle: Yes / No' to expand understanding (Positive) or compound fear (Negative).",
+        "question": "What sparked the laughter, and does it bring relief or dread?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "7": {
+        "title": "Remarkable Resilience",
+        "text": "A crew member shows remarkable resilience in the face of the march.",
+        "question": "Who among the men still stands tall, and how does he steady the rest?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "6": {
+        "title": "Accusations of Theft",
+        "text": "Accusations of theft circulate. Open 'Oracle and more' and tap 'Oracle: Yes / No' to determine the truth, then tap 'Counter +1' (Positive) or 'Counter -1' (Negative) to adjust Food Reserves accordingly.",
+        "question": "Was anything truly stolen, or is hunger breeding suspicion?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "5": {
+        "title": "Catching Hysteria",
+        "text": "An old friend is descending into hysteria. It seems to be... catching. Pull one block.",
+        "question": "What does he rave about, and how do you quiet him?",
+        "tokens": 0,
+        "blocks": 1
+      },
+      "4": {
+        "title": "Rationing Disagreement",
+        "text": "Tension arises after a rationing disagreement. A crew member suggests considering Inuit tactics. Open 'Oracle and more' and tap 'Oracle: Yes / No' to see if it is heeded (Positive) or dismissed (Negative). If Positive, tap 'Counter +1'.",
+        "question": "Do British officers accept wisdom from those they call strangers?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "3": {
+        "title": "Visibly Close",
+        "text": "Crewmates become... visibly close. Open 'Oracle and more' and tap 'Oracle: Yes / No' for its impact on morale.",
+        "question": "How do you regard their bond out here at the edge of the world?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "2": {
+        "title": "Frightening Exchange",
+        "text": "A frightening exchange breaks out between crew members. Open 'Oracle and more' and tap 'Oracle: Yes / No' to decide how it affects morale.",
+        "question": "What was said, and what remains unspoken afterward?",
+        "tokens": 0,
+        "blocks": 0
+      }
+    },
+    "diamonds": {
+      "A": {
+        "title": "Dangerously Low",
+        "text": "Supplies run dangerously low, instigating panic. A crewmember suggests learning from the Inuit. Open 'Oracle and more' and tap 'Oracle: Yes / No' to see if the idea is adopted (Positive) or rejected (Negative).",
+        "question": "What do the men propose, and how do you respond?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "K": {
+        "title": "Contaminated Supplies",
+        "text": "Discovery of contaminated supplies. Lose one Food Reserve. Inuit fishing methods offer remedies—open 'Oracle and more' and tap 'Oracle: Yes / No' to decide on adoption (Positive) or avoidance (Negative).",
+        "question": "What ruined the provisions, and will you try unfamiliar methods to survive?",
+        "tokens": -1,
+        "blocks": 0
+      },
+      "Q": {
+        "title": "Misplaced Stock",
+        "text": "Misplaced stock leads to a crucial shortfall. In seeking solutions, discussion of 'native' solutions sailors have seen elsewhere are mooted. Open 'Oracle and more' and tap 'Oracle: Yes / No' for hope (Positive) or doubt (Negative). Lose one Food Reserve.",
+        "question": "What went missing, and what solutions do the sailors propose? (Note this Queen in your log.)",
+        "tokens": -1,
+        "blocks": 0
+      },
+      "J": {
+        "title": "Shared Warmth",
+        "text": "Your brother officers' love and affection leads to efforts to keep warm at night by sharing blankets.",
+        "question": "Who shares the watch with you tonight, and what memories do you trade?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "10": {
+        "title": "Lice",
+        "text": "Lice. Lice everywhere. No relief! Pull one block.",
+        "question": "How does the relentless torment wear on the men?",
+        "tokens": 0,
+        "blocks": 1
+      },
+      "9": {
+        "title": "Creative Meal",
+        "text": "A creative meal keeps the crew nourished longer with techniques borrowed from Inuit practices. Open 'Oracle and more' and tap 'Oracle: Yes / No' for appreciation (Positive) or disregard (Negative).",
+        "question": "What was prepared, and how did the men receive it?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "8": {
+        "title": "A Bear Follows",
+        "text": "A bear is following you. Open 'Oracle and more' and tap 'Oracle: Yes / No' for resolution.",
+        "question": "Does the creature strike, or fade back into the white?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "7": {
+        "title": "Spoiled Food",
+        "text": "Spoiled food leads to sickness. Pull one block.",
+        "question": "How many fall ill, and how far does it slow the march?",
+        "tokens": 0,
+        "blocks": 1
+      },
+      "6": {
+        "title": "Theft of Supplies",
+        "text": "Theft of essential supplies by a crew member. One officer argues that you should cast the man out. Open 'Oracle and more' and tap 'Oracle: Yes / No' to decide conflict resolution and trust. Lose one Food Reserve.",
+        "question": "What was stolen, and what fate do you choose for the thief?",
+        "tokens": -1,
+        "blocks": 0
+      },
+      "5": {
+        "title": "Abandoned Camp",
+        "text": "Encounter an abandoned but usable camp. Its origins are unknown, but speculated to be Inuit. Open 'Oracle and more' and tap 'Oracle: Yes / No' to dictate use (Positive) or rejection (Negative).",
+        "question": "What lies inside the camp, and do you shelter there?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "4": {
+        "title": "Fuel for Heat",
+        "text": "An innovative approach secures fuel for heat. The idea stems from observed Inuit practices. Open 'Oracle and more' and tap 'Oracle: Yes / No' to gauge adoption (Positive) or skepticism (Negative) amongst the men.",
+        "question": "How did you coax warmth from the barren ice?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "3": {
+        "title": "Spoiled Ration",
+        "text": "A necessary ration is spoiled or lost. An Inuit method presents as a solution. Open 'Oracle and more' and tap 'Oracle: Yes / No' to see if it is adopted successfully—if Positive, tap 'Counter +1'.",
+        "question": "What failed, and what saved you?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "2": {
+        "title": "Successful Hunt",
+        "text": "A successful hunting trip brings back food. Among the spoils are traces of previous Inuit hunts. Open 'Oracle and more' and tap 'Oracle: Yes / No' for a shift in respect and utilization of the find. Gain one Food Reserve.",
+        "question": "What game did you bring down, and what did the old hunting signs reveal?",
+        "tokens": 1,
+        "blocks": 0
+      }
+    },
+    "clubs": {
+      "A": {
+        "title": "Unrelenting Nightmares",
+        "text": "Unrelenting nightmares disturb sleep. They transform Inuit figures into demons. Open 'Oracle and more' and tap 'Oracle: Yes / No' to differ between terror (Negative) and awakening (Positive). Pull one block.",
+        "question": "What did you see in the dark behind your eyelids?",
+        "tokens": 0,
+        "blocks": 1
+      },
+      "K": {
+        "title": "Men or Daemons",
+        "text": "Your group encounters an Inuit hunting party... or are they daemons? Internal fears manifest into actions against them. Open 'Oracle and more' and tap 'Oracle: Interpret' for this Inuit encounter (if Threat, pull 2 extra blocks; if Neutral or Negative, pull 1 extra block; if Clarity, tap Counter +1 twice and tally in your log).",
+        "question": "What happened on the ice, and what do you tell yourself afterward?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "Q": {
+        "title": "Flashback to Youth",
+        "text": "A flashback to sailing as a little boy—a memory of joy. Open 'Oracle and more' and tap 'Oracle: Yes / No' to reinforce anguish (Negative) or provide insight (Positive).",
+        "question": "What ship and sea do you remember from before the North? (Note this Queen in your log.)",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "J": {
+        "title": "Gnawing Isolation",
+        "text": "Isolation gnaws at sanity. Open 'Oracle and more' and tap 'Oracle: Yes / No' to dictate your state of anguish. Pull one block.",
+        "question": "What thought keeps repeating in your mind as you march?",
+        "tokens": 0,
+        "blocks": 1
+      },
+      "10": {
+        "title": "A Fallen Officer",
+        "text": "Your fellow officer stops moving. Open 'Oracle and more' and tap 'Oracle: Yes / No' to decide if you turn his body over to the men.",
+        "question": "Who stopped beside the sledge, and what terrible choice do you make?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "9": {
+        "title": "The Incredible Aurora",
+        "text": "You attempt to record the incredible aurora. You can almost hear it, there in the sky.",
+        "question": "How do you describe the lights when your ink barely flows?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "8": {
+        "title": "The Dead Man's Boots",
+        "text": "You steal clothing off a dead man to wrap your feet, rationalizing the act. Open 'Oracle and more' and tap 'Oracle: Yes / No' to influence emotional responses.",
+        "question": "How do you justify it to yourself in the log?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "7": {
+        "title": "Peculiar Artifact",
+        "text": "Discover a peculiar artifact, igniting curiosity likely of Inuit origin. Open 'Oracle and more' and tap 'Oracle: Yes / No' for high impact (Positive) or dismissal (Negative).",
+        "question": "What is the object, and do you keep it or cast it aside?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "6": {
+        "title": "Strayed from Camp",
+        "text": "You stray from camp in confusion. You hear voices in some other language echo through the night. Is it a memory? Open 'Oracle and more' and tap 'Oracle: Yes / No' for memory (Positive) or fear (Negative). If Negative, tap 'Pull one extra block'.",
+        "question": "How do you find your way back to the tents?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "5": {
+        "title": "Lost Keepsake",
+        "text": "The loss of a treasured possession sends you spiralling. Pull one block.",
+        "question": "What did you lose in the snow, and who gave it to you?",
+        "tokens": 0,
+        "blocks": 1
+      },
+      "4": {
+        "title": "Hallucinations",
+        "text": "Hallucinations blur perception. Who are those people on the horizon? People? Open 'Oracle and more' and tap 'Oracle: Yes / No' to choose between threat perception (Negative) or revelation (Positive). If Negative, tap 'Pull one extra block'.",
+        "question": "What did your eyes conjure out of the mist?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "3": {
+        "title": "Monotony",
+        "text": "Monotony breeds frustration. Open 'Oracle and more' and tap 'Oracle: Yes / No' to invoke turmoil (Negative) or tranquility (Positive). If Negative, tap 'Pull one extra block'.",
+        "question": "How does day after identical day break upon your mind?",
+        "tokens": 0,
+        "blocks": 0
+      },
+      "2": {
+        "title": "Lights in the Night Sky",
+        "text": "Something about the lights in the night sky triggers a memory of warmth and safety—or something else? Open 'Oracle and more' and tap 'Oracle: Yes / No' to settle on clarity (Positive) or confusion (Negative).",
+        "question": "What memory rises under the polar night?",
+        "tokens": 0,
+        "blocks": 0
+      }
+    }
+  }
+}

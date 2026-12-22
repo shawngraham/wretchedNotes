@@ -1,7 +1,6 @@
-// The small windows opened by the toolbar buttons (and by the hub's "next step" button).
+// Small prompt/tool modals opened from WretchedNotes or PlayScreen.
 // Each shows ONE thing, lets the player act, and closes so they can go back to writing.
 import React, {useEffect, useRef, useState} from 'react';
-import type {ButtonKey} from '../note/sdk.ts';
 import {bandFor} from '../engine/tower.ts';
 import {cardName} from '../engine/journal.ts';
 import {
@@ -17,7 +16,7 @@ import {
 import type {TurnCardChoice} from './Modals.tsx';
 import type {GameController} from './useGame.ts';
 
-export type QuickKind = Exclude<ButtonKey, 'hub'> | 'opening' | 'continue';
+export type QuickKind = 'draw' | 'pull' | 'oracle' | 'opening' | 'continue';
 
 interface Props {
   ctl: GameController;
@@ -28,7 +27,7 @@ interface Props {
   onClose: () => void;
   closeLabel?: string;
   onNewGame: () => void;
-  /** Leave the quick window for the full hub screen (library, help). */
+  /** Leave the quick window for the main WretchedNotes menu. */
   onOpenHub: () => void;
 }
 
@@ -72,7 +71,7 @@ export function QuickScreen({ctl, kind: initialKind, seq, onClose, closeLabel, o
         notice={ctl.notice}
         onRedraw={ctl.redraw}
         onNewGame={onNewGame}
-        onLibrary={onOpenHub}
+        onMenu={onOpenHub}
       />
     );
   }
@@ -128,7 +127,15 @@ export function QuickScreen({ctl, kind: initialKind, seq, onClose, closeLabel, o
   if (kind === 'oracle') {
     if (!game.panels.oracle) {
       return (
-        <TurnModal title="Oracle" text="This game has no oracle." actionLabel="Write in your journal" notice="" onAction={onClose} onClose={onClose} closeLabel={closeLabel} />
+        <TurnModal
+          title="Oracle"
+          text="This game has no oracle."
+          actionLabel="Write in your journal"
+          notice=""
+          onAction={onClose}
+          onClose={onClose}
+          closeLabel={closeLabel}
+        />
       );
     }
     return (
@@ -168,7 +175,7 @@ export function QuickScreen({ctl, kind: initialKind, seq, onClose, closeLabel, o
             onAdjust: ctl.doAdjust,
           }}
           onFinish={() => {
-            if (ctl.finish()) onClose();
+            ctl.finish();
           }}
           onHide={() => {
             ctl.setHiddenFor(ctl.key);
@@ -235,11 +242,16 @@ export function QuickScreen({ctl, kind: initialKind, seq, onClose, closeLabel, o
     );
   }
 
-  // ---- ph === 'roll' (e.g. continued between turns) ----
+  // ---- ph === 'roll' (between turns: draw more cards or return to journal) ----
+  const turnFinished = s.turnNumber > 0;
   return (
     <TurnModal
-      title={`Turn ${s.turnNumber + 1}`}
-      text={game.labels.turnFlavor || 'Roll the die and draw cards for this turn.'}
+      title={turnFinished ? `Turn ${s.turnNumber} complete` : 'Turn 1'}
+      text={
+        turnFinished
+          ? `All cards for Turn ${s.turnNumber} are resolved. Write in your journal, or draw cards for Turn ${s.turnNumber + 1}.${game.labels.turnFlavor ? '\n\n' + game.labels.turnFlavor : ''}`
+          : game.labels.turnFlavor || 'Roll the die and draw cards for this turn.'
+      }
       actionLabel="Draw cards"
       notice={ctl.notice}
       onAction={() => go('draw')}

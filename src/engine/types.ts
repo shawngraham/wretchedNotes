@@ -127,7 +127,6 @@ export interface TurnState {
   cards: TurnCard[]; // all cards pulled for this turn
 }
 
-
 export interface CardState {
   id: string;
   tokenApplied: boolean;

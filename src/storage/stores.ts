@@ -4,7 +4,8 @@ import {ensureDir, GAMES_DIR, listJson, readText, ROOT, SESSIONS_DIR, writeText}
 
 // Bundled games ship inside the plugin. Add new ones to this list.
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const BUNDLED: unknown[] = [require('../games/what-lies-beneath.json')];
+const BUNDLED: unknown[] = [require('../games/what-lies-beneath.json'),
+                            require('../games/whoever-finds-this-paper.json'),];
 
 export interface LibraryEntry {
   game: GameDefinition;

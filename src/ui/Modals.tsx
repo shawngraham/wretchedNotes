@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
 import {StyleSheet, Text, View} from 'react-native';
+import type {Library} from '../storage/stores.ts';
 import {Btn, H, P, Rule} from './Controls.tsx';
 import {Sheet} from './Sheet.tsx';
 import {C, F} from './theme.ts';
@@ -28,14 +29,17 @@ export function WretchedMenuModal(props: {
   newSub?: string;
   hasActiveGame: boolean;
   activeTitle?: string;
+  promptLabel?: string;
+  promptSub?: string;
   panels?: {tower: boolean; oracle: boolean};
   onNewGame: () => void;
   onContinue: () => void;
-  onDrawCards?: () => void;
+  onResumePrompt?: () => void;
+  onStopGame?: () => void;
   onPullBlock?: () => void;
   onOracle?: () => void;
   onStatus?: () => void;
-  onLibrary: () => void;
+  onGames: () => void;
   onHelp: () => void;
   onClose: () => void;
 }): React.JSX.Element {
@@ -45,35 +49,111 @@ export function WretchedMenuModal(props: {
       title="WretchedNotes"
       footer={
         <View style={styles.row}>
-          <Btn style={styles.half} label="Library" onPress={props.onLibrary} />
+          <Btn style={styles.half} label="Games" onPress={props.onGames} />
           <Btn style={styles.half} label="Help" onPress={props.onHelp} />
           <Btn style={styles.half} label="Close" onPress={props.onClose} />
         </View>
       }>
-      <Btn primary={!props.hasActiveGame} label="Play a new game" sub={props.newSub} onPress={props.onNewGame} />
-      <Btn
-        primary={props.hasActiveGame}
-        disabled={!props.canContinue}
-        label="Continue existing game"
-        sub={props.canContinue ? props.continueSub : 'No saved game found'}
-        onPress={props.onContinue}
-      />
-      {props.hasActiveGame && (
+      {props.hasActiveGame ? (
         <>
-          <Rule />
           {props.activeTitle ? <Text style={styles.small}>In play: {props.activeTitle}</Text> : null}
-          {props.onDrawCards && <Btn primary label="Draw cards" onPress={props.onDrawCards} />}
-          <View style={styles.row}>
-            {props.panels?.tower && props.onPullBlock && (
-              <Btn style={styles.half} label="Pull block" onPress={props.onPullBlock} />
-            )}
-            {props.panels?.oracle && props.onOracle && (
-              <Btn style={styles.half} label="Oracle" onPress={props.onOracle} />
-            )}
-          </View>
+          {props.onResumePrompt && (
+            <Btn
+              primary
+              label={props.promptLabel ?? 'Return to game prompt'}
+              sub={props.promptSub}
+              onPress={props.onResumePrompt}
+            />
+          )}
+          {(props.panels?.tower || props.panels?.oracle) && (
+            <View style={styles.row}>
+              {props.panels?.tower && props.onPullBlock && (
+                <Btn style={styles.half} label="Pull block" onPress={props.onPullBlock} />
+              )}
+              {props.panels?.oracle && props.onOracle && (
+                <Btn style={styles.half} label="Oracle" onPress={props.onOracle} />
+              )}
+            </View>
+          )}
           {props.onStatus && <Btn label="Status & session log" onPress={props.onStatus} />}
+          <Rule />
+          <View style={styles.row}>
+            {props.onStopGame && <Btn style={styles.half} label="Stop game" onPress={props.onStopGame} />}
+            <Btn style={styles.half} label="Play a new game" onPress={props.onNewGame} />
+          </View>
+        </>
+      ) : (
+        <>
+          <Btn primary label="Play a new game" sub={props.newSub} onPress={props.onNewGame} />
+          <Btn
+            disabled={!props.canContinue}
+            label="Continue existing game"
+            sub={props.canContinue ? props.continueSub : 'No saved game found'}
+            onPress={props.onContinue}
+          />
         </>
       )}
+    </Sheet>
+  );
+}
+
+export function GamesModal(props: {
+  library: Library | null;
+  saved: Record<string, boolean>;
+  message: string;
+  onContinue: (id: string) => void;
+  onNew: (id: string) => void;
+  onImport: () => void;
+  onReload: () => void;
+  onClose: () => void;
+}): React.JSX.Element {
+  return (
+    <Sheet
+      layer={2}
+      title="Games"
+      footer={
+        <View style={styles.row}>
+          <Btn style={styles.half} label="Refresh" onPress={props.onReload} />
+          <Btn style={styles.half} primary label="Close" onPress={props.onClose} />
+        </View>
+      }>
+      {props.message ? <Text style={styles.notice}>{props.message}</Text> : null}
+      {props.library?.storageError ? (
+        <Text style={styles.notice}>Could not read the games folder: {props.library.storageError}</Text>
+      ) : null}
+      {!props.library && <P>Loading...</P>}
+      {props.library?.entries.map(e => {
+        const g = e.game;
+        const has = !!props.saved[g.id];
+        return (
+          <View key={g.id} style={styles.gameCard}>
+            <H>{g.title}</H>
+            {g.subtitle ? <P>{g.subtitle}</P> : null}
+            <Text style={styles.detail}>
+              {g.author ? `By ${g.author}. ` : ''}Version {g.version}. {e.source === 'file' ? 'From your games folder.' : 'Included.'}
+            </Text>
+            {g.premise ? <P dim>{g.premise}</P> : null}
+            {e.warnings.slice(0, 3).map((w, i) => (
+              <Text key={i} style={styles.detail}>Note: {w}</Text>
+            ))}
+            {e.warnings.length > 3 ? <Text style={styles.detail}>... and {e.warnings.length - 3} more notes.</Text> : null}
+            <View style={styles.row}>
+              {has && <Btn primary style={styles.half} label="Continue" onPress={() => props.onContinue(g.id)} />}
+              <Btn primary={!has} style={styles.half} label={has ? 'New game' : 'Play'} onPress={() => props.onNew(g.id)} />
+            </View>
+          </View>
+        );
+      })}
+      {props.library?.problems.map((pr, i) => (
+        <View key={i} style={styles.gameCard}>
+          <H>Cannot use {pr.name}</H>
+          {pr.errors.map((er, j) => (
+            <Text key={j} style={styles.detail}>{er}</Text>
+          ))}
+        </View>
+      ))}
+      <Rule />
+      <Btn label="Add a game file (.json)" onPress={props.onImport} />
     </Sheet>
   );
 }
@@ -208,8 +288,8 @@ export function CardModal(props: {
           <Rule />
           {x.oracle && (
             <View style={styles.row}>
-              <Btn style={styles.half} label="Ask the Oracle: Yes / No" onPress={x.onYesNo} />
-              <Btn style={styles.half} label="Ask the Oracle: Interpret" onPress={x.onInterpret} />
+              <Btn style={styles.half} label="Oracle: Yes / No" onPress={x.onYesNo} />
+              <Btn style={styles.half} label="Oracle: Interpret" onPress={x.onInterpret} />
             </View>
           )}
           {x.tower && <Btn label="Pull one extra block" onPress={x.onExtraPull} />}
@@ -349,7 +429,7 @@ export function OracleModal(props: {
   );
 }
 
-/** Shown when a game button is pressed and no game is in play. */
+/** Shown when a game prompt is requested and no game is in play. */
 export function NoGameModal(props: {loading: boolean; onOpen: () => void; onClose: () => void}): React.JSX.Element {
   return (
     <Sheet
@@ -361,7 +441,7 @@ export function NoGameModal(props: {loading: boolean; onOpen: () => void; onClos
           {!props.loading && <Btn style={styles.half} primary label="Choose a game" onPress={props.onOpen} />}
         </View>
       }>
-      <P>{props.loading ? 'Finding your game.' : 'Open WretchedNotes and choose a game. After that, the Draw cards, Pull block and Oracle buttons work from the toolbar.'}</P>
+      <P>{props.loading ? 'Finding your game.' : 'Open WretchedNotes to start a new game or continue an existing one.'}</P>
     </Sheet>
   );
 }
@@ -375,7 +455,7 @@ export function EndModal(props: {
   notice: string;
   onRedraw: () => void;
   onNewGame: () => void;
-  onLibrary: () => void;
+  onMenu: () => void;
 }): React.JSX.Element {
   return (
     <Sheet
@@ -385,7 +465,7 @@ export function EndModal(props: {
         <>
           {props.canRedraw && <Btn label="Different ending" onPress={props.onRedraw} />}
           <View style={styles.row}>
-            <Btn style={styles.half} label="Library" onPress={props.onLibrary} />
+            <Btn style={styles.half} label="Main menu" onPress={props.onMenu} />
             <Btn style={styles.half} primary label={props.newGameLabel} onPress={props.onNewGame} />
           </View>
         </>
@@ -406,7 +486,7 @@ export function ConfirmModal(props: {
 }): React.JSX.Element {
   return (
     <Sheet
-      layer={2}
+      layer={3}
       title={props.title}
       footer={
         <View style={styles.row}>
@@ -422,6 +502,7 @@ export function ConfirmModal(props: {
 const styles = StyleSheet.create({
   row: {flexDirection: 'row'},
   half: {flex: 1, marginHorizontal: 4},
+  gameCard: {borderWidth: 3, borderColor: C.rule, padding: 10, marginVertical: 6},
   small: {fontSize: F.small, color: C.dim, marginBottom: 6},
   detail: {fontSize: F.small, color: C.fg, marginLeft: 8, marginBottom: 4},
   big: {fontSize: 44, fontWeight: '800', color: C.fg, textAlign: 'center', marginVertical: 18},

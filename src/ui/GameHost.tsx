@@ -1,4 +1,4 @@
-// Owns one live game and decides what shows: the hub, or (after a toolbar button) one small window.
+// Owns one live game and decides what shows: the status screen, or one small prompt/tool modal.
 import React from 'react';
 import type {GameDefinition, SessionState} from '../engine/types.ts';
 import {PlayScreen} from './PlayScreen.tsx';
@@ -15,15 +15,14 @@ interface Props {
   game: GameDefinition;
   initial: SessionState;
   onSave: (s: SessionState) => Promise<void>;
-  /** Set while a toolbar button's window is wanted; null shows the hub. */
+  /** Set while a quick prompt/tool window is wanted; null shows the status screen. */
   intent: Intent | null;
-  /** Keep controller state alive while another top-level screen (menu, library, help) is active. */
+  /** Keep controller state alive while another top-level screen (menu, help) is active. */
   hidden?: boolean;
-  /** Leave quick mode for the hub. */
+  /** Return to the main WretchedNotes menu. */
   onShowHub: () => void;
   /** Dismiss a quick window and put the note back in front. */
   onDismiss: () => void;
-  onLibrary: () => void;
   onHelp: () => void;
   onClose: () => void;
   onNewGame: () => void;
@@ -44,5 +43,5 @@ export function GameHost(p: Props): React.JSX.Element | null {
       />
     );
   }
-  return <PlayScreen ctl={ctl} onLibrary={p.onLibrary} onHelp={p.onHelp} onClose={p.onClose} onNewGame={p.onNewGame} />;
+  return <PlayScreen ctl={ctl} onMenu={p.onShowHub} onHelp={p.onHelp} onClose={p.onClose} onNewGame={p.onNewGame} />;
 }

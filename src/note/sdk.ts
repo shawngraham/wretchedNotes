@@ -73,7 +73,7 @@ export async function hasFileAccess(): Promise<boolean> {
 /** Ask for both file permissions, one after the other. Call only from a deliberate user tap. */
 export async function requestFileAccess(): Promise<void> {
   await ensurePermission(PERM_READ, 'WretchedNotes reads your game files and saved progress. Choose "Always allow" so it does not ask each time.');
-  await ensurePermission(PERM_WRITE, 'WretchedNotes saves your progress and types prompts into your note. Choose "Always allow" so it does not ask each time.');
+  await ensurePermission(PERM_WRITE, 'WretchedNotes saves your progress. Choose "Always allow" so it does not ask each time.');
 }
 
 export interface NoteContext {
@@ -127,7 +127,7 @@ export interface InsertOptions {
  * duplicate the box. Verified by diffing the element list, then the note is saved.
  */
 export async function insertTextBox(opt: InsertOptions, expected: NoteContext): Promise<void> {
-  await ensurePermission(PERM_WRITE, 'WretchedNotes writes the prompt text into your note, so it needs file write access.');
+  await ensurePermission(PERM_WRITE, 'WretchedNotes writes text into your note, so it needs file write access.');
   const now = await readContext();
   if (now.path !== expected.path || now.page !== expected.page) {
     throw new DeviceError('The note or page changed since the prompt was prepared. Nothing was inserted.');
@@ -156,11 +156,6 @@ export async function insertTextBox(opt: InsertOptions, expected: NoteContext): 
   }
 }
 
-/**
- * Template names to try for a new page, best first: the current page's own template when it is a
- * system template, then a plain white or blank one, then any system template. A custom template's
- * name (non-zero md5) is not a system file, which is what error 802 reports.
- */
 async function templateCandidates(ctx: NoteContext): Promise<string[]> {
   let systemNames: string[] = [];
   try {
@@ -190,8 +185,6 @@ async function templateCandidates(ctx: NoteContext): Promise<string[]> {
 
 const sleep = (ms: number) => new Promise<void>(res => setTimeout(res, ms));
 
-// A page we added but have not yet confirmed we are on. If moving to it fails, the user turns to it by
-// hand and tries again; that retry must reuse the page, never add a second one.
 let pendingPage: {path: string; page: number; at: number} | null = null;
 const PENDING_TTL_MS = 5 * 60 * 1000;
 /** Timings in ms; tests shorten them. */
@@ -218,11 +211,6 @@ async function waitForPage(path: string, target: number, ms: number): Promise<No
   return null;
 }
 
-/**
- * Add a blank page after the current one and move to it. Only the insert changes the note; moving is
- * repeated safely. If the device never confirms the move, the page is remembered so that trying again
- * uses it instead of adding another.
- */
 export async function addPageAfter(ctx: NoteContext): Promise<NoteContext> {
   await ensurePermission(PERM_WRITE, 'WretchedNotes adds a page to your note, so it needs file write access.');
   const target = ctx.page + 1;
@@ -252,8 +240,6 @@ export async function addPageAfter(ctx: NoteContext): Promise<NoteContext> {
     tried.push(template);
     resp = (await PluginFileAPI.insertNotePage({notePath: ctx.path, page: target, template})) as any;
     if (resp?.success) break;
-    // 802 = that template file does not exist, so no page was added and the next candidate is safe to try.
-    // Any other failure is not retried.
     if (resp?.error?.code !== 802) break;
   }
   if (!resp?.success) {
@@ -262,7 +248,6 @@ export async function addPageAfter(ctx: NoteContext): Promise<NoteContext> {
     throw e;
   }
   pendingPage = {path: ctx.path, page: target, at: Date.now()};
-  // Let the note app finish taking in the new page; a jump sent while it is still reloading can be dropped.
   await sleep(pageTuning.settle);
   return moveToPage(ctx.path, target);
 }
@@ -342,66 +327,19 @@ export async function pluginDir(): Promise<string | null> {
   return p ?? null;
 }
 
-/** Toolbar buttons. WretchedNotes opens the submenu; the action buttons unlock once a game is underway. */
+/** Single toolbar button: opens WretchedNotes to start/stop a game or return to the game prompt. */
 export const BUTTONS = {
   hub: {id: 100, name: 'WretchedNotes'},
-  draw: {id: 102, name: 'Draw cards'},
-  pull: {id: 103, name: 'Pull block'},
-  oracle: {id: 104, name: 'Oracle'},
 } as const;
 export type ButtonKey = keyof typeof BUTTONS;
 export const BUTTON_ID = BUTTONS.hub.id;
 
 export function buttonKeyFor(id: number): ButtonKey | null {
-  for (const k of Object.keys(BUTTONS) as ButtonKey[]) if (BUTTONS[k].id === id) return k;
-  return null;
-}
-
-let savedIcons: Record<ButtonKey, string> | null = null;
-const registeredActions = new Set<Exclude<ButtonKey, 'hub'>>();
-
-/**
- * Make the gameplay toolbar buttons available only while a game is underway.
- * Registers them on first use and enables/disables them with setButtonState.
- */
-export async function syncActionButtons(
-  active: boolean,
-  panels?: {tower?: boolean; oracle?: boolean},
-): Promise<void> {
-  const states: Array<[Exclude<ButtonKey, 'hub'>, boolean]> = [
-    ['draw', active],
-    ['pull', active && (panels?.tower ?? true)],
-    ['oracle', active && (panels?.oracle ?? true)],
-  ];
-  for (const [key, enabled] of states) {
-    const btn = BUTTONS[key];
-    if (enabled && !registeredActions.has(key) && savedIcons) {
-      try {
-        const ok = await PluginManager.registerButton(1, ['NOTE'], {
-          id: btn.id,
-          name: btn.name,
-          icon: savedIcons[key],
-          showType: 1,
-        });
-        diag(`registerButton ${key}: ${ok}`);
-        if (ok) registeredActions.add(key);
-      } catch (e) {
-        diag(`registerButton ${key} failed: ${(e as Error).message}`);
-      }
-    }
-    if (registeredActions.has(key)) {
-      try {
-        await PluginManager.setButtonState(btn.id, enabled);
-      } catch (e) {
-        diag(`setButtonState ${key}=${enabled} failed: ${(e as Error).message}`);
-      }
-    }
-  }
+  return id === BUTTONS.hub.id ? 'hub' : null;
 }
 
 /** Called once from index.js, after the root component is registered. */
-export function initPlugin(opts: {icons: Record<ButtonKey, string>; onPress: (key: ButtonKey) => void}): void {
-  savedIcons = opts.icons;
+export function initPlugin(opts: {icon: string; onPress: (key: ButtonKey) => void}): void {
   void PluginManager.init();
   diag('initPlugin');
   try {
@@ -409,11 +347,10 @@ export function initPlugin(opts: {icons: Record<ButtonKey, string>; onPress: (ke
   } catch (e) {
     diag(`life listener failed: ${(e as Error).message}`);
   }
-  // Only the main WretchedNotes icon is placed on the menu bar until a game starts or resumes.
   PluginManager.registerButton(1, ['NOTE'], {
     id: BUTTONS.hub.id,
     name: BUTTONS.hub.name,
-    icon: opts.icons.hub,
+    icon: opts.icon,
     showType: 1,
   })
     .then(ok => diag(`registerButton hub: ${ok}`))

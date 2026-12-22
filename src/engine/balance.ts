@@ -64,7 +64,7 @@ export function balanceWarning(game: GameDefinition): string | null {
   const pct = r.surviveAll < 0.001 ? 'under 0.1%' : `about ${(r.surviveAll * 100).toFixed(1)}%`;
   return (
     `Balance: the deck asks for ${r.totalPulls} tower pulls in total, but the tower typically falls after ` +
-    `${r.medianLife} pulls. The chance it survives the whole deck is ${pct}, so the win ending is practically unreachable. That is the nature of a Wretched & Alone style game. The question is: how will you meet your fate? But you can ` +
-    `Reduce card "blocks" or raise tower.startingPool if you make your own game.`
+    `${r.medianLife} pulls. The chance it survives the whole deck is ${pct}, so the win ending is practically unreachable. ` +
+    `Reduce card "blocks" or raise tower.startingPool.`
   );
 }

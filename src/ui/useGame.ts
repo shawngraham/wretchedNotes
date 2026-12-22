@@ -1,5 +1,5 @@
 // One live game: the session, every action the player can take, and the small bits of UI state they need.
-// The hub screen and the quick toolbar modals both read from the same instance, so they never disagree.
+// The hub screen and the quick modals both read from the same instance, so they never disagree.
 import {useCallback, useMemo, useRef, useState} from 'react';
 import type {GameDefinition, Phase, SessionState} from '../engine/types.ts';
 import {
