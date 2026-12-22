@@ -1,7 +1,9 @@
 # wretchedNotes
 A plugin for supernote manta to play Wretched &amp; Alone style solo journaling role playing games
 
-Current version 0.3.0
+Current version 0.4.1. Updated on Inkhub, but for whatever reason on Inkhub it's still the 0.3.0 version. Maybe they're re-evaluating it. 0.4.1 has minor UI quality-of-life flow enhancements, plus an additional demo game.
+
+
 
 Still testing this wretched thing.
 
